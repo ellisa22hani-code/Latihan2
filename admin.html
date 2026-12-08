@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- CSP sama dengan index.html: ketat, hanya self + picsum.photos untuk gambar. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' https://picsum.photos data:; script-src 'self'; style-src 'self'; font-src 'self';">
+  <title>Admin — Kedai Kode</title>
+  <meta name="description" content="Halaman admin demo untuk mengelola produk dan post microblog.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!--
+    CATATAN KEAMANAN PENTING:
+    Halaman admin ini HANYA kosmetik demo untuk workshop. TIDAK ADA otentikasi.
+    Siapa saja yang membuka URL bisa melihat dan mengubah data — tetapi data
+    tersimpan di localStorage browser masing-masing, tidak di server.
+
+    UNTUK PRODUCTION WAJIB:
+    1. Otentikasi & otorisasi di sisi server (login session / token JWT yang divalidasi server).
+    2. Validasi input di sisi server (jangan percaya validasi client).
+    3. Simpan data di database dengan kontrol akses — bukan localStorage yang
+       bisa dibaca & dimodifikasi siapa saja dari DevTools perangkat ini.
+    4. Jangan pernah simpan password / token / data pribadi di localStorage.
+  -->
+  <a class="skip-link" href="#main">Lompat ke konten</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">Kedai Kode</a>
+      <nav aria-label="Navigasi admin">
+        <a href="index.html">Lihat Situs</a>
+        <a href="#form-produk">Kelola Produk</a>
+        <a href="#form-post">Kelola Post</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <h1>Panel Admin (Demo)</h1>
+        <p class="notice">
+          Demo tanpa login. Data hanya tersimpan di browser ini (localStorage).
+          Jangan simpan data sensitif apa pun di sini.
+        </p>
+
+        <!-- ============ FORM PRODUK (tambah & edit pakai form yang sama) ============ -->
+        <div id="form-produk" class="panel">
+          <!-- Judul diubah dinamis oleh js/admin.js: "Tambah Produk" atau "Edit Produk". -->
+          <h2 id="formProdukJudul">Tambah Produk</h2>
+          <form id="productForm" novalidate>
+            <!-- Hidden id: kosong = mode tambah, terisi = mode edit. -->
+            <input type="hidden" id="productId" name="id" value="">
+            <div class="field">
+              <label for="productName">Nama Produk <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="productName" name="name" maxlength="80" autocomplete="off" required>
+              <small class="error" id="err-productName" role="alert"></small>
+            </div>
+            <div class="field">
+              <label for="productDesc">Deskripsi Singkat <span class="req" aria-hidden="true">*</span></label>
+              <textarea id="productDesc" name="description" maxlength="300" rows="3" required></textarea>
+              <small class="error" id="err-productDesc" role="alert"></small>
+            </div>
+            <div class="field">
+              <label for="productPrice">Harga (Rp) <span class="req" aria-hidden="true">*</span></label>
+              <input type="number" id="productPrice" name="price" min="0" step="1" inputmode="numeric" required>
+              <small class="error" id="err-productPrice" role="alert"></small>
+            </div>
+            <div class="field">
+              <label for="productImage">URL Gambar <span class="req" aria-hidden="true">*</span></label>
+              <input type="url" id="productImage" name="image" maxlength="500"
+                     placeholder="https://picsum.photos/seed/xxx/400/300" required>
+              <small class="error" id="err-productImage" role="alert"></small>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="productSubmitBtn">Simpan Produk</button>
+              <!-- Tombol batal hanya tampil saat mode edit (di-toggle JS). -->
+              <button type="button" class="btn btn-ghost" id="productResetBtn" style="display:none">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ============ TABEL DAFTAR PRODUK ============ -->
+        <div class="panel">
+          <h2>Daftar Produk</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="visually-hidden">Daftar produk tersimpan di localStorage.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Gambar</th>
+                  <th scope="col">Nama</th>
+                  <th scope="col">Harga</th>
+                  <th scope="col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody">
+                <!-- Baris dirender oleh js/admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ============ FORM POST (tambah & edit pakai form yang sama) ============ -->
+        <div id="form-post" class="panel">
+          <h2 id="formPostJudul">Tambah Post</h2>
+          <form id="postForm" novalidate>
+            <input type="hidden" id="postId" name="id" value="">
+            <div class="field">
+              <label for="postTitle">Judul <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="postTitle" name="title" maxlength="120" autocomplete="off" required>
+              <small class="error" id="err-postTitle" role="alert"></small>
+            </div>
+            <div class="field">
+              <label for="postDate">Tanggal <span class="req" aria-hidden="true">*</span></label>
+              <input type="date" id="postDate" name="date" required>
+              <small class="error" id="err-postDate" role="alert"></small>
+            </div>
+            <div class="field">
+              <label for="postBody">Isi Post <span class="req" aria-hidden="true">*</span></label>
+              <textarea id="postBody" name="body" maxlength="2000" rows="6" required></textarea>
+              <small class="hint">Pisahkan paragraf dengan baris kosong. 2–3 paragraf ideal.</small>
+              <small class="error" id="err-postBody" role="alert"></small>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="postSubmitBtn">Simpan Post</button>
+              <button type="button" class="btn btn-ghost" id="postResetBtn" style="display:none">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ============ TABEL DAFTAR POST ============ -->
+        <div class="panel">
+          <h2>Daftar Post</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="visually-hidden">Daftar post microblog tersimpan di localStorage.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Tanggal</th>
+                  <th scope="col">Judul</th>
+                  <th scope="col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="postTableBody">
+                <!-- Baris dirender oleh js/admin.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-copy">&copy; <span id="footerYear">2026</span> Kedai Kode. Demo untuk workshop vibe coding.</p>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

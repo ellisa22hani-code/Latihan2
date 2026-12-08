@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!--
+    Content-Security-Policy:
+    - script-src 'self'   -> hanya boleh memuat JS dari origin yang sama (file lokal), LARANG inline script.
+    - style-src 'self'    -> hanya CSS lokal, LARANG inline style berbahaya.
+    - img-src 'self' https://picsum.photos data: -> izinkan gambar lokal + picsum.photos + data URI.
+    - default-src 'self'  -> fallback ketat untuk tipe lain (font, connect, dll).
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' https://picsum.photos data:; script-src 'self'; style-src 'self'; font-src 'self';">
+  <title>Kedai Kode — Produk Digital & Catatan Ngode</title>
+  <meta name="description" content="Demo static site: toko produk digital + microblog. Dibangun tanpa backend.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Skip link: aksesibilitas keyboard, lompat langsung ke konten utama. -->
+  <a class="skip-link" href="#produk">Lompat ke produk</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">Kedai Kode</a>
+      <nav aria-label="Navigasi utama">
+        <a href="#produk">Produk</a>
+        <a href="#microblog">Catatan</a>
+        <a href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="beranda">
+      <div class="container">
+        <h1>Ngode, Ngopi, Nghasilin.</h1>
+        <p class="tagline">
+          Toko produk digital kecil-kecilan plus catatan harian seputar web development —
+          dibangun statis, tanpa backend, tanpa build step.
+        </p>
+        <a href="#produk" class="btn btn-primary">Lihat Produk</a>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCT ============ -->
+    <section class="section" id="produk">
+      <div class="container">
+        <h2>Produk Digital</h2>
+        <p class="section-sub">Kurasi produk buatan tim — semua data tersimpan lokal di browser.</p>
+        <!-- aria-live agar pembaca layar tahu saat daftar berubah. -->
+        <div class="product-grid" id="productGrid" aria-live="polite">
+          <!-- Kartu produk dirender oleh js/app.js dari data store.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MICROBLOG ============ -->
+    <section class="section section-alt" id="microblog">
+      <div class="container">
+        <h2>Catatan Ngode</h2>
+        <p class="section-sub">Microblog pendek tentang web, tools, dan pelajaran harian.</p>
+        <div class="post-list" id="postList" aria-live="polite">
+          <!-- Post dirender oleh js/app.js dari data store.js -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-social">
+        <!-- Tautan dummy; ganti dengan URL asli saat production. -->
+        <a href="#" rel="noopener noreferrer">GitHub</a>
+        <a href="#" rel="noopener noreferrer">Twitter</a>
+        <a href="#" rel="noopener noreferrer">Instagram</a>
+      </div>
+      <!-- Tahun diisi otomatis oleh JS (js/app.js) -> footerYear. -->
+      <p class="footer-copy">&copy; <span id="footerYear">2026</span> Kedai Kode. Demo untuk workshop vibe coding.</p>
+    </div>
+  </footer>
+
+  <!-- store.js dimuat dulu agar KedaiStore tersedia, lalu app.js untuk render. -->
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
